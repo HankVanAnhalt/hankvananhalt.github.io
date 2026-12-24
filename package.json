@@ -33,5 +33,14 @@
   "devDependencies": {
     "@types/node": "^26.4.1",
     "sharp": "^0.35.4"
+  },
+  "overrides": {
+    "tar": "^8.2.0",
+    "readdir-glob": "^4.0.1",
+    "svgo": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }
