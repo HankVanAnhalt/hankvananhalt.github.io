@@ -22,6 +22,9 @@ const tools = {
   vue: { name: 'Vue.js', icon: 'i-simple-icons:vuedotjs' },
   nuxt: { name: 'Nuxt', icon: 'i-simple-icons:nuxtdotjs' },
   typescript: { name: 'TypeScript', icon: 'i-simple-icons:typescript' },
+  astro: { name: 'Astro', icon: 'i-simple-icons:astro' },
+  tailwind: { name: 'Tailwind CSS', icon: 'i-simple-icons:tailwindcss' },
+  daisyui: { name: 'daisyUI', icon: 'i-simple-icons:daisyui' },
   unity: { name: 'Unity', icon: 'i-simple-icons:unity' },
   oculus: { name: 'Meta Quest', icon: 'i-simple-icons:oculus' },
   csharp: { name: 'C#', icon: 'i-simple-icons:csharp' },
@@ -94,6 +97,13 @@ export const portfolioTabs: PortfolioTab[] = [
         cover: '/covers/DMX.png',
         to: 'https://www.youtube.com/watch?v=JrV1AWGM4yY',
         tools: [tools.vue, tools.nuxt, tools.typescript, tools.cpp]
+      },
+      {
+        name: 'Hair Salon Website',
+        description: 'A website for a hair salon, with services, opening hours and contact details at a glance. Built as a lightweight static site in Astro and hooked up to Pages CMS, so content can be edited without touching code.',
+        cover: '/covers/HairSalon.png',
+        to: 'https://friseursalon-olga-hanke.github.io',
+        tools: [tools.astro, tools.tailwind, tools.daisyui]
       }
     ]
   },
