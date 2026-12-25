@@ -4,6 +4,8 @@ export const owner = {
   address: ['Goethestr. 23', '06862 Dessau-Roßlau']
 }
 
+export const postalAddress = [owner.name, ...owner.address]
+
 export interface SocialLink {
   label: string
   icon: string

@@ -25,13 +25,16 @@ watch(selectedTab, () => {
       </SectionTitle>
     </template>
 
-    <UTabs v-model="selectedTab" :items="portfolioTabs" class="w-full">
+    <!-- Every project is in the prerendered HTML, so crawlers see them all: the inactive tab and the collapsed
+         cards are only hidden. Their lazy images still load only once they are shown. -->
+    <UTabs v-model="selectedTab" :items="portfolioTabs" :unmount-on-hide="false" class="w-full">
       <template #content="{ item }">
         <div class="w-full flex flex-col gap-8 mt-6">
           <UPageList class="w-full gap-5">
 
             <UPageCard 
-              v-for="project in (isExpanded ? item.projects : item.projects.slice(0, COLLAPSED_COUNT))" 
+              v-for="(project, index) in item.projects"
+              v-show="isExpanded || index < COLLAPSED_COUNT"
               :key="project.name" 
               :description="project.description"
               :to="project.to" 

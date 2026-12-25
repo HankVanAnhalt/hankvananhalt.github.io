@@ -20,16 +20,13 @@ const lastUpdated = (() => {
 
 const siteDescription = 'HÆNK is a Berlin-based developer and sound designer working across microcontroller audio, DSP, game engines, immersive media and shipped apps.'
 
-// Shared by <NuxtImg preset="..."> and the prerender routes below, so both always produce the same IPX URL.
+// Used by <NuxtImg preset="...">.
 const imagePresets = {
   cover: { modifiers: { format: 'webp', width: 1200, quality: 82 } },
   card: { modifiers: { format: 'webp', width: 640, quality: 82 } }
 }
 
 const portfolioCovers = portfolioTabs.flatMap(tab => tab.projects.map(project => project.cover))
-
-const { format, width, quality } = imagePresets.cover.modifiers
-const portfolioImageRoutes = portfolioCovers.map(cover => `/_ipx/f_${format}&w_${width}&q_${quality}${cover}`)
 
 // Reads each cover's real width/height so the UI can reserve layout space
 // (aspect-ratio) without anyone hand-maintaining pixel dimensions in the data file.
@@ -77,7 +74,7 @@ export default defineNuxtConfig({
     },
     clientBundle: {
       // Default globs skip .ts, so icons referenced only in app/data (e.g. portfolio tools)
-      // would be missing from the bundle and fail to render on client-only tabs.
+      // would be missing from the bundle and fail to render after client-side navigation.
       scan: {
         globInclude: ['**/*.{vue,jsx,tsx,md,mdc,mdx,yml,yaml}', '**/data/**/*.ts']
       }
@@ -99,13 +96,6 @@ export default defineNuxtConfig({
     // Sources are at most 1600px wide; a 2x variant would only upscale.
     densities: [1],
     presets: imagePresets
-  },
-  nitro: {
-    prerender: {
-      // Portfolio covers only render for the active tab at build time (UTabs),
-      // so IPX won't generate variants for the rest without being told explicitly.
-      routes: portfolioImageRoutes
-    }
   },
   hooks: {
     // public/covers holds the full-resolution sources for <NuxtImg>. Nuxt Image copies its source dirs
