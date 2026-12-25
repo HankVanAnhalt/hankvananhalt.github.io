@@ -23,7 +23,7 @@ const features: AboutFeature[] = [
     icon: 'i-material-symbols:memory',
     ui: { description: 'whitespace-pre-line' },
     parts: [
-      { term: 'Code:' }, ' C++ (JUCE, RP2350, TinyUSB), C# (Unity, FMOD), Python, Swift, TypeScript / Nuxt\n',
+      { term: 'Code:' }, ' C++ (JUCE, RP2350, TinyUSB), C# (Unity, FMOD), Python, Swift, TypeScript (Nuxt, Astro)\n',
       { term: 'Assets:' }, ' Ableton, Pro Tools, FMOD Studio, Adobe CC, Affinity, Blender\n',
       { term: 'Ship:' }, ' Git (GitHub, GitLab), CI/CD (GitHub Actions), internal & external test tracks, App Store & Google Play releases'
     ]
