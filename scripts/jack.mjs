@@ -50,34 +50,45 @@ export function jack(H, { flare, socketX, slope = 0.55, hang }) {
   let reach = Math.abs(socketX) + 6
   for (const c of curves) for (let i = 0; i <= 50; i++) reach = Math.max(reach, Math.abs(bez(c.map(p => p[0]), i / 50)) + CABLE / 2)
 
-  // Each plug part is drawn twice: first a wider black copy that cuts a 1px gap into whatever lies behind it,
-  // then the part itself. Later parts are nearer the viewer.
-  const bar = (t0, t1, w, colour) =>
-    `<path d="M${pt(at(t0))}L${pt(at(t1))}" stroke="${colour}" stroke-width="${w}" stroke-linecap="round"/>`
-  const part = (t0, t1, w) => bar(t0, t1, w + 2, '#000') + bar(t0, t1, w, '#fff')
+  // A 1px gap separates each plug part from the one behind it; later parts are nearer the viewer. The parts are
+  // drawn with the gaps already cut out, as plain paths: an SVG <mask> would be simpler, but Safari has shown
+  // the whole rectangle instead of the cable, most likely by dropping that mask inside a CSS mask image.
+  const arc = (r, large, sweep, t, y) => `A${r} ${r} 0 ${large} ${sweep} ${pt(at(t, y))}`
+  const RIM = [6, 4.5]          // outer and inner radius of the socket's rim
+  const BARREL = [1, 6.5, 3]    // from, to (centres of its round ends) and radius; starts a little down from the centre
+  const RELIEF = [9.5, 1.75]    // centre and radius of the strain relief's round back
+  const GAP = 1
+
+  // Rim: a ring, open where the barrel and its gap cross it.
+  const cut = BARREL[2] + GAP
+  const [outer, inner] = RIM.map(r => Math.sqrt(r * r - cut * cut))
+  const rim = `M${pt(at(outer, cut))}${arc(RIM[0], 1, 1, outer, -cut)}L${pt(at(inner, -cut))}${arc(RIM[1], 1, 0, inner, cut)}Z`
+
+  // Barrel: a capsule whose front end is hollowed out by the strain relief's gap (two circles intersecting at t, y).
+  const [from, to, r] = BARREL
+  const hollow = RELIEF[1] + GAP
+  const d = RELIEF[0] - to
+  const dt = (d * d + r * r - hollow * hollow) / (2 * d)
+  const [t, y] = [to + dt, Math.sqrt(r * r - dt * dt)]
+  const barrel = `M${pt(at(from, r))}${arc(r, 0, 1, from, -r)}L${pt(at(to, -r))}${arc(r, 0, 1, t, -y)}`
+    + `${arc(hollow, 0, 0, t, y)}${arc(r, 0, 1, to, r)}Z`
+
   // Strain relief: tapers from the barrel down to the cable, rounded at the back.
   const relief = `M${pt(at(9.5, 1.75))}L${pt(at(12.5, 0.75))}L${pt(at(12.5, -0.75))}L${pt(at(9.5, -1.75))}`
-    + `A1.75 1.75 0 0 0 ${pt(at(9.5, 1.75))}Z`
+    + `${arc(RELIEF[1], 0, 0, 9.5, 1.75)}Z`
 
   // Inside the rim is the hole in the wall, left in the background colour: the barrel disappears into it, and
   // only a thin dark crescent of the hole shows beside it.
-  const shapes = `<circle cx="${socket[0]}" cy="${socket[1]}" r="5.25" fill="none" stroke="#fff" stroke-width="1.5"/>`
-    + part(1, 6.5, 6)                                      // barrel, starting a little down from the centre
-    + `<path d="${relief}" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="${relief}" fill="#fff"/>`
-    + `<path d="${cable}" fill="none" stroke="#fff" stroke-width="${CABLE}"/>`
-    + (flare ? `<path fill="#fff" d="M-0.75 ${H - 4}C-0.75 ${H - 1.5} -2 ${H} -4.75 ${H}H4.75C2 ${H} 0.75 ${H - 1.5} 0.75 ${H - 4}Z"/>` : '')
+  const shapes = `<path d="${rim}${barrel}${relief}"/>`
+    + `<path d="${cable}" fill="none" stroke="#000" stroke-width="${CABLE}"/>`
+    + (flare ? `<path d="M-0.75 ${H - 4}C-0.75 ${H - 1.5} -2 ${H} -4.75 ${H}H4.75C2 ${H} 0.75 ${H - 1.5} 0.75 ${H - 4}Z"/>` : '')
   // Symmetric around the attach point, wide enough for everything.
   return { shapes, H, WIDTH: 2 * Math.max(15, Math.ceil(reach + 0.5)) }
 }
 
-// The gaps are cut with an internal luminance mask, so the file's own alpha is the final shape.
 export function svg({ shapes, H, WIDTH }, flip = false) {
-  const x = -WIDTH / 2
   const body = flip ? `<g transform="translate(0 ${H}) scale(1 -1)">${shapes}</g>` : shapes
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} 0 ${WIDTH} ${H}" width="${WIDTH}" height="${H}">`
-    + `<mask id="m" maskUnits="userSpaceOnUse" x="${x}" y="0" width="${WIDTH}" height="${H}">`
-    + `<rect x="${x}" width="${WIDTH}" height="${H}"/>${body}</mask>`
-    + `<rect x="${x}" width="${WIDTH}" height="${H}" mask="url(#m)"/></svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-WIDTH / 2} 0 ${WIDTH} ${H}" width="${WIDTH}" height="${H}">${body}</svg>\n`
 }
 
 // Only when run, not when imported (e.g. to try out variants).
