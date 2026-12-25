@@ -7,7 +7,7 @@ import sharp from 'sharp'
 import { portfolioTabs } from './app/data/portfolio'
 
 const siteUrl = 'https://hankvananhalt.github.io'
-const siteTitle = 'HÆNK. – Developer & Designer'
+const siteTitle = 'HÆNK.'
 // Date of the last commit rather than the build time, so re-running the deploy without changes keeps the date.
 // Falls back to now when git is unavailable.
 const lastUpdated = (() => {
