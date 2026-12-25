@@ -34,7 +34,7 @@ watch(selectedTab, () => {
 
             <UPageCard 
               v-for="(project, index) in item.projects"
-              v-show="isExpanded || index < COLLAPSED_COUNT"
+              :class="isExpanded || index < COLLAPSED_COUNT ? undefined : 'hidden'"
               :key="project.name" 
               :description="project.description"
               :to="project.to" 
